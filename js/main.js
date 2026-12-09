@@ -295,7 +295,9 @@
   ];
   const reels = $('.reels');
   if (reels) {
-    reels.innerHTML = REELS.map(([id, cap], i) => `
+    const only = (reels.dataset.reels || '').split(',').filter(Boolean);
+    const list = only.length ? REELS.filter(r => only.includes(r[0])) : REELS;
+    reels.innerHTML = list.map(([id, cap], i) => `
       <button class="reel reveal" style="--d:${(i % 4) * .08}s" type="button" data-video="assets/video/reels/${id}.mp4" data-cap="${cap}" aria-label="Play video with sound: ${cap}">
         <video class="reel-video" muted loop playsinline preload="none" aria-hidden="true" data-src="assets/video/reels/${id}.mp4"></video>
         <span class="reel-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span>
@@ -360,6 +362,76 @@
       const done = $('.form-ok'); done.hidden = false; done.focus();
     });
     form.addEventListener('input', e => e.target.classList && e.target.classList.remove('bad'));
+  }
+
+
+  /* ---------- v3: headings reveal word by word ---------- */
+  const splitObs = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add('in'); splitObs.unobserve(en.target); }
+  }), { rootMargin: '0px 0px -12% 0px' });
+  $$('.wsplit').forEach(h => {
+    let i = 0;
+    const walk = node => {
+      [...node.childNodes].forEach(n => {
+        if (n.nodeType === 3) {
+          const parts = n.textContent.split(/(\s+)/);
+          const frag = document.createDocumentFragment();
+          parts.forEach(t => {
+            if (!t) return;
+            if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(' ')); return; }
+            const o = document.createElement('span'); o.className = 'sw';
+            const w = document.createElement('span'); w.className = 'swi'; w.style.setProperty('--i', i++); w.textContent = t;
+            o.appendChild(w); frag.appendChild(o);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && n.tagName !== 'SUP') walk(n);
+      });
+    };
+    walk(h);
+    /* keep gold gradient on words inside .metal-text */
+    $$('.metal-text .swi', h).forEach(w => w.classList.add('metal-text'));
+    h.classList.add('ready');
+    reduce ? h.classList.add('in') : splitObs.observe(h);
+  });
+
+  /* ---------- v3: gold dust ---------- */
+  const dust = (canvas) => {
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0, raf = 0, on = false;
+    const n = innerWidth < 700 ? 34 : 70;
+    const P = Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.7 + .4, s: Math.random() * .35 + .08, d: Math.random() * 6.28, a: Math.random() }));
+    const size = () => { const dpr = Math.min(devicePixelRatio || 1, 2); w = canvas.clientWidth; h = canvas.clientHeight; canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    let t = 0;
+    const draw = () => {
+      t += .016; ctx.clearRect(0, 0, w, h); ctx.globalCompositeOperation = 'lighter';
+      P.forEach(p => {
+        p.y -= p.s / Math.max(h, 1) * 2.2; p.x += Math.sin(t * .6 + p.d) * .00025;
+        if (p.y < -.03) { p.y = 1.03; p.x = Math.random(); }
+        const tw = .3 + .7 * Math.abs(Math.sin(t * 1.1 + p.a * 7));
+        const g = ctx.createRadialGradient(p.x * w, p.y * h, 0, p.x * w, p.y * h, p.r * 4);
+        g.addColorStop(0, `rgba(255,241,194,${.85 * tw})`); g.addColorStop(.4, `rgba(212,175,55,${.35 * tw})`); g.addColorStop(1, 'rgba(212,175,55,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x * w, p.y * h, p.r * 4, 0, 6.3); ctx.fill();
+      });
+      raf = requestAnimationFrame(draw);
+    };
+    new ResizeObserver(size).observe(canvas); size();
+    new IntersectionObserver(([en]) => {
+      on = en.isIntersecting;
+      if (on && !raf && !document.hidden) draw(); else if (!on) { cancelAnimationFrame(raf); raf = 0; }
+    }).observe(canvas);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (on && !raf) draw(); });
+  };
+  if (!reduce) $$('.dust').forEach(dust);
+
+  /* ---------- v3: watermark parallax ---------- */
+  const marks = $$('.watermark');
+  if (marks.length && !reduce) {
+    const upd = () => marks.forEach(m => {
+      const r = m.parentElement.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      m.style.setProperty('--wy', `${(r.top * -.12).toFixed(1)}px`);
+    });
+    addEventListener('scroll', upd, { passive: true }); upd();
   }
 
   /* ---------- year ---------- */
