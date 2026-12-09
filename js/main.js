@@ -296,12 +296,27 @@
   const reels = $('.reels');
   if (reels) {
     reels.innerHTML = REELS.map(([id, cap], i) => `
-      <button class="reel reveal" style="--d:${(i % 4) * .08}s" type="button" data-video="assets/video/reels/${id}.mp4" data-cap="${cap}" aria-label="Play video: ${cap}">
-        <img src="assets/img/reels/${id}.webp" alt="" loading="lazy" width="360" height="640">
+      <button class="reel reveal" style="--d:${(i % 4) * .08}s" type="button" data-video="assets/video/reels/${id}.mp4" data-cap="${cap}" aria-label="Play video with sound: ${cap}">
+        <video class="reel-video" muted loop playsinline preload="none" aria-hidden="true" data-src="assets/video/reels/${id}.mp4"></video>
         <span class="reel-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span>
         <span class="reel-cap">${cap}</span>
       </button>`).join('');
     $$('.reel', reels).forEach(r => revealObs.observe(r));
+
+    /* autoplay muted previews only while a card is on screen */
+    const playObs = new IntersectionObserver(entries => entries.forEach(en => {
+      const v = en.target;
+      if (en.isIntersecting) {
+        if (!v.src) { v.src = v.dataset.src + '#t=0.1'; v.preload = 'auto'; }
+        if (!reduce) v.play().then(() => v.closest('.reel').classList.add('playing')).catch(() => {});
+      } else if (!v.paused) v.pause();
+    }), { threshold: .05, rootMargin: '0px 200px 0px 200px' });
+    $$('.reel-video', reels).forEach(v => {
+      v.addEventListener('loadeddata', () => v.closest('.reel').classList.add('loaded'), { once: true });
+      playObs.observe(v);
+    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) $$('.reel-video', reels).forEach(v => v.pause()); });
+
     const step = () => (reels.firstElementChild ? reels.firstElementChild.getBoundingClientRect().width + 20 : 280);
     $$('.car-btn').forEach(b => b.addEventListener('click', () => reels.scrollBy({ left: step() * Number(b.dataset.dir), behavior: reduce ? 'auto' : 'smooth' })));
     reels.addEventListener('keydown', e => {
@@ -318,10 +333,12 @@
     lb.classList.remove('open'); lbv.pause();
     setTimeout(() => { lbv.removeAttribute('src'); lbv.load(); lb.hidden = true; }, 400);
     document.body.classList.remove('locked'); lastFocus && lastFocus.focus();
+    if (!reduce) $$('.reel-video').forEach(v => { const r = v.getBoundingClientRect(); if (v.src && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight) v.play().catch(() => {}); });
   };
   document.addEventListener('click', e => {
     const r = e.target.closest('.reel');
     if (r && lb) {
+      $$('.reel-video').forEach(v => v.pause());
       lastFocus = r; lbv.src = r.dataset.video; lbc.textContent = r.dataset.cap; lb.hidden = false;
       requestAnimationFrame(() => lb.classList.add('open'));
       document.body.classList.add('locked'); lbv.play().catch(() => {}); lbx.focus();
