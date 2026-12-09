@@ -1,19 +1,23 @@
-# DreamSculpt Partner Clinics website
+# DreamSculpt website (v3)
 
-Prepared by Jonathan Mendoza · December 2026
+Prepared by Jonathan Mendoza · December 2026 · Live at https://dreamsculptacademy.com
 
 ## Pages
-- index.html: home page for patients
-- become-a-partner.html: provider training, 2027 calendar, partnership, application
+- index.html: DreamSculpt Academy home, for providers (training, instructors, courses, 2027 dates, partnership, application)
+- find-a-clinic.html: for patients (treatments, journey, videos, partner clinics)
+- clinic-libre.html: LIBRE's partner clinic page (template for future partner clinics)
 - privacy-policy.html, terms.html: legal pages
+- become-a-partner.html: redirects old links to index.html#apply
 
 ## Folders
-- css/style.css: shared design system (all pages); css/partner.css: provider page only
-- js/main.js: loading screen, page transitions, cursor, animations, videos, menu (all pages); js/partner.js: 2027 calendar
-- assets/img, assets/video: images and videos (header videos: hero-dreamsculpt.mp4 and hero-dreamsculpt-mobile.mp4)
+- css/style.css: shared design (all pages) · css/partner.css: Academy sections on the home page
+- js/main.js: loading screen, transitions, cursor, animations, gold dust, videos, menu (all pages)
+- js/partner.js: 2027 calendar and the "next live session" countdown (home page)
+- assets/img, assets/video: images and videos
 
-## Before going live
-1. Replace the form in become-a-partner.html (search "REPLACE this form") with the GHL form embed.
-2. Swap assets/img/brand/ds-monogram*.png and ds-logo-full*.png for the original logo files when available (current ones are cut from the intro video).
-3. Confirm the social links in the footer, Lorrie's photo and MedSpa MD Group's city and website.
-4. Have Dr. Thomas approve the Privacy Policy and Terms (Florida law assumed) and add the business address.
+## New partner clinic page (rinse and repeat)
+Copy clinic-libre.html to clinic-<name>.html and change the clinic's name, city, emblem, address, phone,
+booking link, provider, treatments and videos. Then add a card for it on find-a-clinic.html.
+
+## Before A2P
+Replace the form on index.html (search "REPLACE this form") with the GHL form embed.
