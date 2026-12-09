@@ -32,3 +32,49 @@
     }));
   }
 }
+
+
+/* DreamSculpt · next live session + countdown (Academy home) */
+{
+  const card = document.querySelector('.next-card');
+  if (card) {
+    const SESSIONS = [
+      ['2027-01-15', 'Endolift® Zoom Masterclass', 'zoom'], ['2027-02-12', 'Non-Surgical BBL Zoom Masterclass', 'zoom'],
+      ['2027-02-26', 'Houston Hands-On Training', 'houston'], ['2027-03-12', 'Endolift® Zoom Masterclass', 'zoom'],
+      ['2027-04-09', 'Non-Surgical BBL Zoom Masterclass', 'zoom'], ['2027-04-23', 'Houston Hands-On Training', 'houston'],
+      ['2027-05-07', 'Endolift® Zoom Masterclass', 'zoom'], ['2027-06-04', 'Non-Surgical BBL Zoom Masterclass', 'zoom'],
+      ['2027-06-25', 'Houston Hands-On Training', 'houston'], ['2027-07-02', 'Endolift® Zoom Masterclass', 'zoom'],
+      ['2027-08-13', 'Non-Surgical BBL Zoom Masterclass', 'zoom'], ['2027-08-27', 'Houston Hands-On Training', 'houston'],
+      ['2027-09-10', 'Endolift® Zoom Masterclass', 'zoom'], ['2027-10-08', 'Non-Surgical BBL Zoom Masterclass', 'zoom'],
+      ['2027-10-29', 'Houston Hands-On Training', 'houston'], ['2027-11-05', 'Endolift® Zoom Masterclass', 'zoom'],
+      ['2027-12-03', 'Non-Surgical BBL Zoom Masterclass', 'zoom'], ['2027-12-10', 'Houston Hands-On Training', 'houston']
+    ];
+    /* 1 PM Eastern: UTC-5 in winter, UTC-4 from Mar 14 to Nov 7, 2027 */
+    const start = (iso) => {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dst = iso >= '2027-03-14' && iso < '2027-11-07';
+      return new Date(Date.UTC(y, m - 1, d, dst ? 17 : 18, 0));
+    };
+    const now = new Date();
+    const next = SESSIONS.find(s => start(s[0]) > now);
+    const $ = s => card.querySelector(s);
+    if (next) {
+      const dt = start(next[0]);
+      $('.next-title').textContent = next[1];
+      $('.next-date').textContent = dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
+      $('.next-meta').textContent = next[2] === 'zoom' ? '1:00–4:00 PM ET · Live on Zoom · Up to 30 seats' : 'In person · Houston, Texas · Hours shared at enrollment';
+      const tick = () => {
+        let ms = Math.max(0, dt - new Date());
+        const d = Math.floor(ms / 864e5); ms -= d * 864e5;
+        const h = Math.floor(ms / 36e5); ms -= h * 36e5;
+        const m = Math.floor(ms / 6e4);
+        $('[data-cd=d]').textContent = d; $('[data-cd=h]').textContent = String(h).padStart(2, '0'); $('[data-cd=m]').textContent = String(m).padStart(2, '0');
+      };
+      tick(); setInterval(tick, 30000);
+    } else {
+      $('.next-title').textContent = '2028 dates coming soon';
+      $('.next-date').textContent = 'Join the list to hear first';
+      $('.countdown').hidden = true;
+    }
+  }
+}
