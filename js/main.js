@@ -44,7 +44,7 @@
   const curtain = $('.curtain');
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href]');
-    if (!a || !curtain || reduce || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
+    if (!a || !curtain || reduce || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank' || a.classList.contains('zoom')) return;
     const href = a.getAttribute('href');
     if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || /^https?:/.test(href)) return;
     const url = new URL(href, location.href);
@@ -433,6 +433,24 @@
     });
     addEventListener('scroll', upd, { passive: true }); upd();
   }
+
+
+  /* ---------- v3.3: click an image to view it full size ---------- */
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a.zoom');
+    if (!a) return;
+    e.preventDefault();
+    const box = document.createElement('div');
+    box.className = 'img-zoom'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Image viewer');
+    const img = document.createElement('img'); img.src = a.getAttribute('href'); img.alt = (a.querySelector('img') || {}).alt || '';
+    const x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.textContent = '×';
+    box.append(x, img); document.body.append(box); document.body.classList.add('locked');
+    requestAnimationFrame(() => box.classList.add('open')); x.focus();
+    const close = () => { box.classList.remove('open'); document.body.classList.remove('locked'); setTimeout(() => box.remove(), 400); a.focus(); document.removeEventListener('keydown', esc); };
+    const esc = ev => { if (ev.key === 'Escape') close(); };
+    x.addEventListener('click', close); box.addEventListener('click', ev => { if (ev.target === box) close(); });
+    document.addEventListener('keydown', esc);
+  });
 
   /* ---------- year ---------- */
   $$('.year').forEach(y => (y.textContent = new Date().getFullYear()));
