@@ -701,3 +701,59 @@ html{scroll-padding-top:calc(var(--header-h) + var(--top-h) + 12px)}
   .js .wsplit:not(.ready){visibility:visible}
 }
 .band:has(>.watermark){overflow:hidden}
+
+/* ---------- v3.1 · specialty tracks, founder posters ---------- */
+.tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,3vw,44px);align-items:start}
+.track{display:flex;flex-direction:column;gap:22px}
+.track-poster{position:relative;border-radius:26px;padding:3px;background:var(--metal);box-shadow:0 50px 90px -40px rgba(59,42,26,.65),0 0 60px -24px rgba(212,175,55,.55);overflow:hidden;aspect-ratio:3/4;transition:transform .8s var(--ease),box-shadow .8s var(--ease)}
+.track-poster img{width:100%;height:100%;object-fit:cover;object-position:center top;border-radius:23px;transition:transform 1.6s var(--ease)}
+.track-poster::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;background:linear-gradient(115deg,transparent 35%,rgba(255,241,194,.45) 48%,transparent 60%);transform:translateX(-120%);transition:transform 1.4s var(--ease);pointer-events:none}
+@media (hover:hover){
+  .track:hover .track-poster{transform:translateY(-8px);box-shadow:0 60px 100px -40px rgba(59,42,26,.75),0 0 80px -20px rgba(212,175,55,.7)}
+  .track:hover .track-poster img{transform:scale(1.04)}
+  .track:hover .track-poster::before{transform:translateX(120%)}
+}
+.track-body{text-align:center;display:flex;flex-direction:column;align-items:center}
+.track-k{font:600 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:8px}
+.track-body h3{font-size:clamp(24px,2.4vw,30px);color:var(--espresso);margin-bottom:14px}
+.chips{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.chips li{font:600 11.5px var(--sans);letter-spacing:.06em;color:var(--espresso);padding:8px 14px;border-radius:999px;background:linear-gradient(160deg,#fff,var(--pearl));border:1px solid var(--line-gold);transition:background .4s,color .4s,transform .4s var(--ease)}
+@media (hover:hover){.chips li:hover{background:var(--metal-soft);color:var(--espresso-2);transform:translateY(-2px)}}
+.apply-poster{margin:30px 0 0;max-width:440px}
+.apply-poster .gold-frame{aspect-ratio:1199/1312}
+.apply-poster .gold-frame img{object-position:center top}
+@media (max-width:900px){.tracks{grid-template-columns:minmax(0,1fr);max-width:520px;margin-inline:auto}.apply-poster{max-width:420px;margin-inline:auto}}
+.track-body .btn{white-space:normal;text-align:center;line-height:1.35;max-width:100%;padding-block:12px}
+@media (max-width:380px){.btn{white-space:normal;text-align:center;line-height:1.3;max-width:100%}}
+
+/* ---------- v3.2 · The DreamSculpt Experience (teal band) ---------- */
+.experience{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(30px,5vw,70px);align-items:center;margin-top:clamp(50px,7vw,90px)}
+.exp-photo{margin:0}
+.exp-photo .gold-frame{aspect-ratio:1218/812}
+.exp-photo .gold-frame img{object-position:center 30%}
+.exp-photo figcaption{font:italic 500 15px var(--serif);color:var(--gold-light);margin-top:14px;text-align:center}
+.exp-copy .trio-kicker{text-align:left}
+.exp-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.exp-list li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;align-items:center;padding:14px 16px;border-radius:18px;background:rgba(255,251,243,.06);border:1px solid rgba(243,220,142,.25);transition:background .5s,border-color .5s,transform .6s var(--ease)}
+@media (hover:hover){.exp-list li:hover{background:rgba(255,251,243,.12);border-color:var(--gold);transform:translateX(6px)}.exp-list li:hover .exp-ico{transform:rotate(-8deg) scale(1.06)}}
+.exp-ico{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--metal-soft);box-shadow:0 10px 24px -10px rgba(212,175,55,.8),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .6s var(--ease)}
+.exp-ico svg{width:24px;height:24px;fill:none;stroke:var(--espresso-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.exp-list b{display:block;font:500 19px var(--serif);color:var(--ivory)}
+.exp-list span{font-size:14.5px;color:rgba(246,232,214,.8)}
+@media (max-width:900px){.experience{grid-template-columns:minmax(0,1fr)}}
+.exp-photo .gold-frame img{height:100%;object-position:center}
+
+/* ---------- v3.3 · full style guide + zoom ---------- */
+.experience{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.exp-photo .gold-frame{aspect-ratio:1218/1292;display:block;cursor:zoom-in}
+.exp-photo .gold-frame img{height:100%;object-fit:cover;object-position:center top;transition:transform 1.4s var(--ease)}
+.zoom-hint{position:absolute;right:16px;bottom:16px;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:rgba(20,13,7,.72);backdrop-filter:blur(8px);border:1px solid rgba(243,220,142,.6);color:var(--ivory);font:600 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;transition:background .4s,color .4s}
+.zoom-hint svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+@media (hover:hover){.exp-photo .gold-frame:hover img{transform:scale(1.03)}.exp-photo .gold-frame:hover .zoom-hint{background:var(--metal-soft);color:var(--espresso-2)}}
+.img-zoom{position:fixed;inset:0;z-index:400;background:rgba(12,8,4,.94);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:calc(64px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));opacity:0;transition:opacity .5s;overflow:auto}
+.img-zoom.open{opacity:1}
+.img-zoom img{max-width:min(96vw,1100px);max-height:100%;width:auto;height:auto;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(212,175,55,.5);transform:scale(.95);transition:transform .6s var(--ease)}
+.img-zoom.open img{transform:none}
+.img-zoom button{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:50px;height:50px;border-radius:50%;border:1px solid rgba(243,220,142,.6);background:transparent;color:var(--ivory);font-size:28px;line-height:1}
+.img-zoom{overflow:hidden}
+.img-zoom img{max-width:100%;max-height:calc(100vh - 110px);max-height:calc(100svh - 110px);object-fit:contain}
