@@ -452,6 +452,40 @@
     document.addEventListener('keydown', esc);
   });
 
+
+  /* ---------- v3.5: partner emblems turn in 3D ---------- */
+  $$('.emblem-duo').forEach(fig => {
+    const imgs = $$('.duo-img', fig), dots = $$('.duo-dots i', fig), cap = $('.duo-cap', fig);
+    if (imgs.length < 2) return;
+    let i = 0, timer = 0, paused = false;
+    const go = () => {
+      const prev = imgs[i]; i = (i + 1) % imgs.length; const next = imgs[i];
+      prev.classList.remove('is-on'); prev.classList.add('is-out');
+      next.classList.remove('is-out'); void next.offsetWidth; next.classList.add('is-on');
+      setTimeout(() => prev.classList.remove('is-out'), 1250);
+      dots.forEach((d, k) => d.classList.toggle('on', k === i));
+      if (cap) { cap.classList.add('fade'); setTimeout(() => { cap.textContent = next.dataset.cap || ''; cap.classList.remove('fade'); }, 380); }
+      fig.classList.remove('sweep'); void fig.offsetWidth; fig.classList.add('sweep');
+    };
+    const start = () => { if (!timer) timer = setInterval(() => { if (!paused && !document.hidden) go(); }, 4800); };
+    const stop = () => { clearInterval(timer); timer = 0; };
+    fig.addEventListener('mouseenter', () => (paused = true));
+    fig.addEventListener('mouseleave', () => (paused = false));
+    new IntersectionObserver(([en]) => (en.isIntersecting ? start() : stop()), { threshold: .3 }).observe(fig);
+  });
+
+  /* ---------- v3.5: partner coins flip, with a gold spotlight ---------- */
+  $$('.coin').forEach(coin => {
+    coin.addEventListener('click', e => { if (e.target.closest('a')) return; coin.classList.toggle('flipped'); });
+    coin.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('a')) { e.preventDefault(); coin.classList.toggle('flipped'); } });
+    const back = $('.coin-face.back', coin);
+    coin.addEventListener('pointermove', e => {
+      const r = coin.getBoundingClientRect();
+      back.style.setProperty('--mx', (100 - (e.clientX - r.left) / r.width * 100) + '%');
+      back.style.setProperty('--my', ((e.clientY - r.top) / r.width * 100) + '%');
+    });
+  });
+
   /* ---------- year ---------- */
   $$('.year').forEach(y => (y.textContent = new Date().getFullYear()));
 }
