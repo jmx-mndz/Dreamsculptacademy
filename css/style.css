@@ -908,3 +908,4 @@ h3,.h3{font-weight:600;letter-spacing:0}
 .h1 .ln{padding-bottom:.22em;margin-bottom:-.14em}
 .foot-col a[href^="mailto"]{word-break:normal;overflow-wrap:anywhere}
 @media (max-width:760px){.foot-grid>.foot-col:last-child{grid-column:1/-1}}
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
