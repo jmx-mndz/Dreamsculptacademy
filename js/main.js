@@ -350,7 +350,9 @@
   lb && lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
 
-  /* ---------- application form (replace with the GHL form embed) ---------- */
+  /* ---------- application form → GHL inbound webhook ----------
+     Paste the URL from the GHL workflow trigger "Inbound Webhook" between the quotes below. */
+  const GHL_WEBHOOK = '';
   const form = $('#partner-form');
   if (form) {
     form.addEventListener('submit', e => {
@@ -358,8 +360,24 @@
       let ok = true;
       $$('[required]', form).forEach(f => { const bad = !f.checkValidity(); f.classList.toggle('bad', bad); if (bad && ok) { f.focus(); ok = false; } });
       if (!ok) return;
-      form.hidden = true;
-      const done = $('.form-ok'); done.hidden = false; done.focus();
+      const fd = new FormData(form);
+      const spam = (fd.get('company_website') || '').trim() !== '';
+      const q = new URLSearchParams(location.search);
+      const data = new URLSearchParams({
+        first_name: fd.get('first_name') || '', last_name: fd.get('last_name') || '',
+        email: fd.get('email') || '', phone: fd.get('phone') || '',
+        designation: fd.get('designation') || '', specialty: fd.get('specialty') || '', experience: fd.get('experience') || '',
+        sms_consent: fd.get('sms_consent') ? 'yes' : 'no', promo_consent: fd.get('promo_consent') ? 'yes' : 'no',
+        sms_consent_text: fd.get('sms_consent') ? form.querySelector('[name=sms_consent] + span').textContent.trim() : '',
+        lead_source: 'Website', lead_type: fd.get('experience') === 'Partner clinic' ? 'Partner Clinic' : 'Provider',
+        form_name: 'DreamSculpt Website - Begin Your Training Journey', page_url: location.href,
+        utm_source: q.get('utm_source') || '', utm_medium: q.get('utm_medium') || '', utm_campaign: q.get('utm_campaign') || '',
+        submitted_at: new Date().toISOString()
+      });
+      const finish = () => { form.hidden = true; const done = $('.form-ok'); done.hidden = false; done.focus(); };
+      const btn = form.querySelector('[type=submit]'); btn.disabled = true;
+      if (!GHL_WEBHOOK || spam) { finish(); return; }
+      fetch(GHL_WEBHOOK, { method: 'POST', mode: 'no-cors', body: data }).catch(() => {}).finally(finish);
     });
     form.addEventListener('input', e => e.target.classList && e.target.classList.remove('bad'));
   }
