@@ -369,7 +369,7 @@
         designation: fd.get('designation') || '', specialty: fd.get('specialty') || '', experience: fd.get('experience') || '',
         sms_consent: fd.get('sms_consent') ? 'yes' : 'no', promo_consent: fd.get('promo_consent') ? 'yes' : 'no',
         sms_consent_text: fd.get('sms_consent') ? form.querySelector('[name=sms_consent] + span').textContent.trim() : '',
-        lead_source: 'Website', lead_type: fd.get('experience') === 'Partner clinic' ? 'Partner Clinic' : 'Provider',
+        lead_source: 'Website', lead_type: fd.get('experience') === 'Partner Clinic' ? 'Partner Clinic' : 'Provider',
         form_name: 'DreamSculpt Website - Begin Your Training Journey', page_url: location.href,
         utm_source: q.get('utm_source') || '', utm_medium: q.get('utm_medium') || '', utm_campaign: q.get('utm_campaign') || '',
         submitted_at: new Date().toISOString()
