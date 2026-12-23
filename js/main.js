@@ -382,7 +382,8 @@
       $$('[required]', form).forEach(f => { const bad = !f.checkValidity(); f.classList.toggle('bad', bad); if (bad && ok) { f.focus(); ok = false; } });
       if (!ok) return;
       const fd = new FormData(form);
-      const spam = (fd.get('company_website') || '').trim() !== '';
+      /* Bots only: the hidden field is filled AND the form is sent within 4 seconds. Browser autofill must never count as spam. */
+      const spam = !!fd.get('ds_check') && performance.now() < 4000;
       const q = new URLSearchParams(location.search);
       const data = new URLSearchParams({
         first_name: fd.get('first_name') || '', last_name: fd.get('last_name') || '',
