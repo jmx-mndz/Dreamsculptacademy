@@ -355,6 +355,27 @@
   const GHL_WEBHOOK = '';
   const form = $('#partner-form');
   if (form) {
+    /* GHL calendar (DS Discovery & Enrollment Call): loaded only when needed, so the page stays fast */
+    const openCalendar = who => {
+      const box = $('#book-call'); if (!box) return;
+      box.hidden = false;
+      const u = new URL(box.dataset.calendar);
+      Object.entries(who || {}).forEach(([k, v]) => { if (v) u.searchParams.set(k, v); });
+      const holder = box.querySelector('.book-frame');
+      const old = holder.querySelector('iframe');
+      if (old) { if (old.src !== u.href && who) old.src = u.href; return; }
+      const fr = document.createElement('iframe');
+      fr.id = 'ds-discovery-calendar'; fr.title = 'Book a free 15-minute Discovery and Enrollment Call'; fr.src = u.href;
+      fr.addEventListener('load', () => { const w = holder.querySelector('.book-wait'); if (w) w.remove(); });
+      holder.appendChild(fr);
+      const sc = document.createElement('script'); sc.src = 'https://link.msgsndr.com/js/form_embed.js'; sc.async = true; document.body.appendChild(sc);
+    };
+    const opener = $('.book-open');
+    if (opener) opener.addEventListener('click', () => {
+      openCalendar();
+      const t = $('#book-call-title'); t.focus({ preventScroll: true });
+      t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    });
     form.addEventListener('submit', e => {
       e.preventDefault();
       let ok = true;
@@ -374,7 +395,12 @@
         utm_source: q.get('utm_source') || '', utm_medium: q.get('utm_medium') || '', utm_campaign: q.get('utm_campaign') || '',
         submitted_at: new Date().toISOString()
       });
-      const finish = () => { form.hidden = true; const done = $('.form-ok'); done.hidden = false; done.focus(); };
+      const finish = () => {
+        form.hidden = true;
+        const done = $('.form-ok'); done.hidden = false;
+        if (!spam) openCalendar({ first_name: data.get('first_name'), last_name: data.get('last_name'), email: data.get('email'), phone: data.get('phone') });
+        done.focus({ preventScroll: true }); done.scrollIntoView({ block: 'start' });
+      };
       const btn = form.querySelector('[type=submit]'); btn.disabled = true;
       if (!GHL_WEBHOOK || spam) { finish(); return; }
       fetch(GHL_WEBHOOK, { method: 'POST', mode: 'no-cors', body: data }).catch(() => {}).finally(finish);
