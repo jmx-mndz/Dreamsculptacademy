@@ -352,7 +352,7 @@
 
   /* ---------- application form → GHL inbound webhook ----------
      Paste the URL from the GHL workflow trigger "Inbound Webhook" between the quotes below. */
-  const GHL_WEBHOOK = '';
+  const GHL_WEBHOOK = 'https://services.leadconnectorhq.com/hooks/jCDrNKt1GhwIoVdOLG40/webhook-trigger/8f623b5a-4113-40e9-9d61-aea44ce6c798';
   const form = $('#partner-form');
   if (form) {
     /* GHL calendar (DS Discovery & Enrollment Call): loaded only when needed, so the page stays fast */
