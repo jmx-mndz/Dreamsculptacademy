@@ -548,11 +548,19 @@
         <label class="hp" aria-hidden="true">Website<input name="company_website" tabindex="-1" autocomplete="off"></label>
         <button class="btn btn-metal btn-block" type="submit">Begin my training journey <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
         <p class="f-legal">Consent is not a condition of purchase. <a href="privacy-policy.html">Privacy Policy</a> · <a href="terms.html">Terms &amp; Conditions</a></p>
+        <p class="book-alt">Prefer to talk first? <button type="button" class="book-open" aria-controls="book-call">Book a free 15-minute call</button></p>
       </form>
       <div class="form-ok" hidden tabindex="-1">
         <img src="assets/img/brand/ds-monogram-sm.png" alt="" width="131" height="266">
         <h3 class="h3">Thank you!</h3>
         <p>Your training options are on their way to your email and phone.</p>
+      </div>
+      <!-- GHL calendar: DS Discovery & Enrollment Call. js/main.js loads it after the form is sent, or when the visitor clicks "Book a free 15-minute call". -->
+      <div class="book-call" id="book-call" data-calendar="https://api.leadconnectorhq.com/widget/booking/OXtnZjTxi0Decdvb5dfG" hidden>
+        <h3 class="h3" id="book-call-title" tabindex="-1">Want help choosing?</h3>
+        <p>Book your free 15-minute call with Dr. Thomas.</p>
+        <div class="book-frame" aria-live="polite"><p class="book-wait">Loading available times…</p></div>
+        <p class="f-legal">Calendar not showing? <a href="https://api.leadconnectorhq.com/widget/booking/OXtnZjTxi0Decdvb5dfG" target="_blank" rel="noopener">Open it in a new tab</a></p>
       </div>
     </div>
   </div>
